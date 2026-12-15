@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tesoro Urbano · Mi Publiciudad</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --gold: #f59e0b;
+      --gold-light: #fcd34d;
+      --blue: #2563eb;
+      --green: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1e3a8a 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container { width: 100%; max-width: 480px; }
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      backdrop-filter: blur(8px);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    h1 { font-size: 24px; font-weight: 900; margin: 6px 0 4px; }
+    .subtitle { font-size: 13px; color: var(--muted); }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-val { font-size: 22px; font-weight: 900; color: var(--gold-light); }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .chest {
+      aspect-ratio: 1 / 1;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border: 2px solid rgba(245, 158, 11, 0.45);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+      padding: 8px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .chest:hover:not(.opened) {
+      transform: translateY(-3px);
+      border-color: var(--gold-light);
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.25);
+    }
+    .chest.opened {
+      cursor: default;
+      background: rgba(30, 41, 59, 0.65);
+      border-color: rgba(255,255,255,0.12);
+    }
+    .chest.winner {
+      background: linear-gradient(145deg, #78350f, #451a03);
+      border-color: var(--gold-light);
+    }
+    .chest-icon { font-size: 34px; margin-bottom: 4px; }
+    .chest-text { font-size: 11px; font-weight: 800; line-height: 1.2; color: #fff; }
+    .secret-box {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .secret-box h3 { font-size: 14px; font-weight: 800; margin-bottom: 4px; color: var(--gold-light); }
+    .secret-box p { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .secret-row { display: flex; gap: 8px; }
+    input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    button.btn {
+      background: var(--gold);
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .bag {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .bag h3 { font-size: 15px; font-weight: 800; margin-bottom: 10px; }
+    .coupon-item {
+      background: #0f172a;
+      border-left: 4px solid var(--green);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .coupon-info strong { display: block; font-size: 13px; color: #fff; }
+    .coupon-info span { font-size: 11px; color: var(--gold-light); font-weight: 700; }
+    .wa-btn {
+      background: var(--green);
+      color: #052e16;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 8px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: #1e293b; border: 2px solid var(--gold); border-radius: 24px;
+      padding: 22px; max-width: 360px; width: 100%; text-align: center;
+    }
+    .modal h2 { font-size: 20px; font-weight: 900; margin: 8px 0; color: var(--gold-light); }
+    .modal p { font-size: 13px; color: #e2e8f0; margin-bottom: 16px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">🗺️ Exploración Cholula</span>
+      <h1>Tesoro Urbano</h1>
+      <p class="subtitle">Abre 3 cofres hoy y descubre cupones reales en comercios aliados</p>
+    </header>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-val" id="keysLeft">3</div>
+        <div class="stat-lbl">🔑 Llaves de hoy</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="coinsTotal">0</div>
+        <div class="stat-lbl">🪙 Monedas Cholula</div>
+      </div>
+    </div>
+
+    <div class="grid" id="board"></div>
+
+    <div class="secret-box">
+      <h3>📍 ¿Visitaste un local aliado?</h3>
+      <p>Ingresa la palabra clave del mostrador para abrir un Cofre Dorado extra al instante.</p>
+      <div class="secret-row">
+        <input type="text" id="secretCode" placeholder="Ej. CHOLULA2026" />
+        <button class="btn" onclick="redeemSecretCode()">Abrir</button>
+      </div>
+    </div>
+
+    <div class="bag">
+      <h3>🎒 Tus Cupones Descubiertos</h3>
+      <div id="couponList">
+        <p style="font-size:12px;color:#94a3b8;">Aún no has abierto cofres hoy. ¡Toca uno arriba!</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div style="font-size:44px;" id="modalEmoji">🎁</div>
+      <h2 id="modalTitle">¡Tesoro Encontrado!</h2>
+      <p id="modalDesc"></p>
+      <button class="btn" style="width:100%;" onclick="closeModal()">Continuar explorando</button>
+    </div>
+  </div>
+
+  <script>
+    // OPCIONAL: Pega aquí el enlace CSV de tu pestaña Directorio para cargar promos reales automáticamente
+    const DIRECTORY_CSV_URL = "";
+
+    const FALLBACK_PROMOS = [
+      { business: "Snack Attack Cholula", promo: "Topping extra gratis en tu helado", whatsapp: "522220000000" },
+      { business: "Isabel Town Café", promo: "15% de descuento en bebidas calientes", whatsapp: "522220000000" },
+      { business: "Edukinglish", promo: "Clase muestra + diagnóstico gratis", whatsapp: "522220000000" },
+      { business: "Miss Chunchitas", promo: "10% en artículos seleccionados", whatsapp: "522220000000" }
+    ];
+
+    // Códigos secretos que puedes poner en carteles dentro de los negocios aliados
+    const STORE_CODES = {
+      "CHOLULA": { business: "Comercio Aliado Cholula", promo: "Regalo sorpresa en tu compra de hoy", whatsapp: "522220000000" },
+      "SNACK": { business: "Snack Attack", promo: "2x1 en aguas o topping doble", whatsapp: "522220000000" },
+      "CAFE": { business: "Isabel Town Café", promo: "Galleta artesanal gratis con tu café", whatsapp: "522220000000" }
+    };
+
+    const todayKey = new Date().toISOString().slice(0, 10);
+    let state = JSON.parse(localStorage.getItem("tesoro_urbano_state") || "{}");
+
+    if (state.date !== todayKey) {
+      state = {
+        date: todayKey,
+        keys: 3,
+        coins: state.coins || 0,
+        opened: [],
+        coupons: state.coupons || [],
+        usedCodes: state.usedCodes || []
+      };
+      saveState();
+    }
+
+    let availablePromos = [...FALLBACK_PROMOS];
+    let boardCells = [];
+
+    function saveState() {
+      localStorage.setItem("tesoro_urbano_state", JSON.stringify(state));
+    }
+
+    function parseCsvLine(line) {
+      return line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, "").trim());
+    }
+
+    async function loadDirectoryPromos() {
+      if (!DIRECTORY_CSV_URL) return;
+      try {
+        const res = await fetch(DIRECTORY_CSV_URL);
+        if (!res.ok) return;
+        const csv = await res.text();
+        const lines = csv.split(/\r?\n/).filter(Boolean);
+        const headers = parseCsvLine(lines[0]).map(h => h.toLowerCase());
+        const nameIdx = headers.indexOf("nombre");
+        const promoIdx = headers.indexOf("promo");
+        const waIdx = headers.indexOf("whatsapp");
+        const activeIdx = headers.indexOf("activo");
+
+        const loaded = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCsvLine(lines[i]);
+          if (activeIdx >= 0 && (cols[activeIdx] || "").toUpperCase() === "NO") continue;
+          const biz = cols[nameIdx >= 0 ? nameIdx : 1] || "";
+          const prm = cols[promoIdx >= 0 ? promoIdx : 6] || "";
+          const wa = (cols[waIdx >= 0 ? waIdx : 5] || "").replace(/\D/g, "");
+          if (biz && prm) {
+            loaded.push({ business: biz, promo: prm, whatsapp: wa || "522220000000" });
+          }
+        }
+        if (loaded.length > 0) availablePromos = loaded;
+      } catch {}
+    }
+
+    function buildBoard() {
+      // 4 cofres con cupón real + 5 cofres con monedas Cholula
+      const items = [];
+      for (let i = 0; i < 4; i++) {
+        const p = availablePromos[i % availablePromos.length];
+        items.push({ type: "coupon", ...p });
+      }
+      const coinAmounts = [25, 50, 30, 75, 40];
+      coinAmounts.forEach(c => items.push({ type: "coins", amount: c }));
+
+      // Mezcla determinista por fecha
+      items.sort(() => 0.5 - Math.random());
+      boardCells = items;
+    }
+
+    function render() {
+      document.getElementById("keysLeft").textContent = state.keys;
+      document.getElementById("coinsTotal").textContent = state.coins;
+
+      const boardEl = document.getElementById("board");
+      boardEl.innerHTML = "";
+
+      boardCells.forEach((cell, idx) => {
+        const isOpened = state.opened.includes(idx);
+        const div = document.createElement("div");
+        div.className = "chest" + (isOpened ? " opened" : "") + (isOpened && cell.type === "coupon" ? " winner" : "");
+
+        if (!isOpened) {
+          div.innerHTML = `<div class="chest-icon">🧰</div><div class="chest-text">Cofre #${idx + 1}</div>`;
+          div.onclick = () => openChest(idx);
+        } else if (cell.type === "coupon") {
+          div.innerHTML = `<div class="chest-icon">🎟️</div><div class="chest-text">${cell.business}</div>`;
+        } else {
+          div.innerHTML = `<div class="chest-icon">🪙</div><div class="chest-text">+${cell.amount} pts</div>`;
+        }
+        boardEl.appendChild(div);
+      });
+
+      const listEl = document.getElementById("couponList");
+      if (state.coupons.length === 0) {
+        listEl.innerHTML = `<p style="font-size:12px;color:#94a3b8;">Aún no has descubierto cupones. ¡Abre un cofre arriba!</p>`;
+      } else {
+        listEl.innerHTML = state.coupons.map(c => {
+          const msg = encodeURIComponent(`¡Hola ${c.business}! Gané el cupón "${c.promo}" en Tesoro Urbano de Mi Publiciudad. Mi código es: ${c.code}`);
+          return `
+            <div class="coupon-item">
+              <div class="coupon-info">
+                <strong>${c.business} · ${c.promo}</strong>
+                <span>Código: ${c.code}</span>
+              </div>
+              <a class="wa-btn" href="https://wa.me/${c.whatsapp}?text=${msg}" target="_blank">Canjear</a>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function openChest(idx) {
+      if (state.opened.includes(idx)) return;
+      if (state.keys <= 0) {
+        showModal("⏳", "Sin llaves por hoy", "Ya usaste tus 3 llaves diarias. Vuelve mañana por más cofres o ingresa un código en un comercio aliado.");
+        return;
+      }
+
+      state.keys -= 1;
+      state.opened.push(idx);
+      const reward = boardCells[idx];
+
+      if (reward.type === "coupon") {
+        const code = "TU-" + Math.floor(1000 + Math.random() * 9000);
+        state.coupons.unshift({
+          business: reward.business,
+          promo: reward.promo,
+          whatsapp: reward.whatsapp,
+          code
+        });
+        showModal("🎟️", "¡Cupón Desbloqueado!", `Encontraste un beneficio en <b>${reward.business}</b>:<br><br>🎁 <b>${reward.promo}</b><br>Código: <b>${code}</b>`);
+      } else {
+        state.coins += reward.amount;
+        showModal("🪙", `+${reward.amount} Monedas Cholula`, "Sumaste puntos a tu cofre personal. ¡Sigue explorando los demás cofres!");
+      }
+
+      saveState();
+      render();
+    }
+
+    function redeemSecretCode() {
+      const input = document.getElementById("secretCode");
+      const raw = (input.value || "").trim().toUpperCase();
+      if (!raw) return;
+
+      if (state.usedCodes.includes(raw)) {
+        showModal("⚠️", "Código ya usado", "Ya reclamaste el cofre secreto de este comercio.");
+        return;
+      }
+
+      const found = STORE_CODES[raw];
+      if (!found) {
+        showModal("❌", "Código no válido", "Verifica la palabra clave en el cartel del comercio aliado.");
+        return;
+      }
+
+      state.usedCodes.push(raw);
+      const code = "VIP-" + Math.floor(1000 + Math.random() * 9000);
+      state.coupons.unshift({
+        business: found.business,
+        promo: found.promo,
+        whatsapp: found.whatsapp,
+        code
+      });
+      input.value = "";
+      saveState();
+      render();
+      showModal("🏆", "¡Cofre VIP Abierto!", `Desbloqueaste el premio presencial de <b>${found.business}</b>:<br><br>🎁 <b>${found.promo}</b>`);
+    }
+
+    function showModal(emoji, title, desc) {
+      document.getElementById("modalEmoji").textContent = emoji;
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalDesc").innerHTML = desc;
+      document.getElementById("modalBackdrop").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").style.display = "none";
+    }
+
+    (async () => {
+      await loadDirectoryPromos();
+      buildBoard();
+      render();
+    })();
+  </script>
+</body>
+</html>
